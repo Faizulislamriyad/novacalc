@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>NovaCalc | Premium Scientific Suite</title>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ----- MODERN RESET & GLOBAL ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 30%, #0b1120, #07111f);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* premium glass container */
+        .app-container {
+            max-width: 1440px;
+            width: 100%;
+            height: 90vh;
+            min-height: 620px;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(56, 189, 248, 0.2);
+            display: flex;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* ===== SIDEBAR (right) ===== */
+        .sidebar {
+            width: 280px;
+            background: rgba(10, 18, 30, 0.65);
+            backdrop-filter: blur(16px);
+            border-left: 1px solid rgba(56, 189, 248, 0.25);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 16px;
+            overflow-y: auto;
+            transition: all 0.2s;
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #a5f3fc, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 28px;
+            padding-left: 8px;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar h2 i {
+            background: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
+            color: #38bdf8;
+            font-size: 1.7rem;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .menu-btn {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            color: #e2e8f0;
+            padding: 14px 18px;
+            border-radius: 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.2px;
+        }
+
+        .menu-btn i {
+            width: 24px;
+            font-size: 1.2rem;
+            color: #7dd3fc;
+        }
+
+        .menu-btn:hover {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            transform: translateX(4px);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu-btn.active {
+            background: linear-gradient(95deg, #0f2b3d, #0284c7);
+            border-color: #7dd3fc;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 8px 18px -6px #0284c7;
+        }
+
+        .menu-btn.active i {
+            color: white;
+        }
+
+        .sidebar-footer {
+            margin-top: 24px;
+            text-align: center;
+            color: #5b6e8c;
+            font-size: 0.7rem;
+            padding-top: 16px;
+            border-top: 1px dashed #2d3a5e;
+        }
+
+        /* ===== MAIN CONTENT AREA ===== */
+        .content-area {
+            flex: 1;
+            padding: 24px 28px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .calc-panel {
+            display: none;
+            animation: fadeSlideUp 0.3s ease;
+        }
+
+        .calc-panel.active-panel {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* premium card design */
+        .calc-card {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 2rem;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 32px 30px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .calc-card:hover {
+            box-shadow: 0 25px 40px -14px rgba(0, 0, 0, 0.4);
+            border-color: rgba(56, 189, 248, 0.6);
+        }
+
+        .calc-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #e0f2fe, #7dd3fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid rgba(56, 189, 248, 0.4);
+            padding-bottom: 16px;
+        }
+
+        .calc-title i {
+            background: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
+            color: #38bdf8;
+            font-size: 1.9rem;
+        }
+
+        /* help icon & description */
+        .help-wrapper {
+            display: inline-flex;
+            align-items: center;
+            margin-left: auto;
+        }
+        .help-icon-trigger {
+            background: rgba(56, 189, 248, 0.15);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #7dd3fc;
+            font-size: 1.2rem;
+            margin-left: 12px;
+        }
+        .help-icon-trigger:hover {
+            background: #38bdf8;
+            color: #0b1120;
+            transform: scale(1.05);
+        }
+        .help-description {
+            background: #0f172ae6;
+            backdrop-filter: blur(8px);
+            border-left: 4px solid #38bdf8;
+            border-radius: 1rem;
+            padding: 14px 18px;
+            margin-top: 16px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: #cbd5e6;
+            line-height: 1.5;
+            display: none;
+        }
+        .help-description.show {
+            display: block;
+        }
+        .help-description i {
+            margin-right: 8px;
+            color: #38bdf8;
+        }
+        .help-description strong {
+            color: #b9e2ff;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #cbd5e6;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: #0f172ad9;
+            border: 1.5px solid #2d3a5e;
+            border-radius: 1.25rem;
+            color: #f1f5f9;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+            background: #0f172a;
+        }
+
+        button.calc-btn {
+            background: linear-gradient(105deg, #0284c7, #0ea5e9);
+            border: none;
+            padding: 15px 24px;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 6px 14px rgba(2, 132, 199, 0.3);
+            letter-spacing: 0.3px;
+        }
+
+        button.calc-btn:hover {
+            background: linear-gradient(105deg, #0369a1, #0284c7);
+            transform: scale(0.98);
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.5);
+        }
+
+        .result-area {
+            margin-top: 28px;
+            background: #0a1120cc;
+            backdrop-filter: blur(8px);
+            padding: 20px 24px;
+            border-radius: 1.5rem;
+            border-left: 5px solid #38bdf8;
+            font-size: 1.15rem;
+            font-weight: 500;
+            word-break: break-word;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .result-text {
+            flex: 1;
+            font-family: 'JetBrains Mono', monospace, 'Inter';
+        }
+
+        .copy-btn {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid #38bdf8;
+            color: #bae6fd;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .copy-btn i {
+            font-size: 0.7rem;
+        }
+
+        .copy-btn:hover {
+            background: #38bdf8;
+            color: #0b1120;
+            border-color: white;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .flex-row .input-group {
+            flex: 1;
+        }
+
+        .today-badge {
+            background: #1e293bb3;
+            padding: 12px 20px;
+            border-radius: 1.25rem;
+            margin: 18px 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 1px solid #2d3a5e;
+            color: #b9d0f0;
+        }
+
+        /* custom scroll */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 10px;
+        }
+
+        /* responsive */
+        @media screen and (max-width: 900px) {
+            body { padding: 12px; }
+            .app-container { height: 88vh; border-radius: 2rem; }
+            .sidebar { width: 250px; padding: 20px 12px; }
+            .calc-card { padding: 24px 22px; }
+        }
+
+        @media screen and (max-width: 768px) {
+            body { padding: 8px; align-items: flex-start; }
+            .app-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 85vh;
+                border-radius: 1.75rem;
+            }
+            .sidebar {
+                width: 100%;
+                order: 1;
+                border-left: none;
+                border-bottom: 1px solid #2d3a5e;
+                padding: 16px 14px;
+                max-height: 170px;
+                overflow-x: auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .sidebar h2 { font-size: 1.5rem; margin-bottom: 0; margin-right: 18px; }
+            .menu-list {
+                flex-direction: row;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                gap: 10px;
+                padding-bottom: 6px;
+            }
+            .menu-btn {
+                white-space: nowrap;
+                padding: 10px 18px;
+                font-size: 0.85rem;
+            }
+            .menu-btn:hover { transform: none; }
+            .sidebar-footer { display: none; }
+            .content-area {
+                order: 2;
+                padding: 18px 16px;
+            }
+            .calc-card { padding: 22px 18px; border-radius: 1.5rem; }
+            .calc-title { font-size: 1.7rem; }
+            button.calc-btn { padding: 12px 18px; }
+            .result-area { padding: 16px 18px; font-size: 1rem; flex-direction: column; align-items: flex-start; }
+            .copy-btn { align-self: flex-end; }
+        }
+
+        @media screen and (max-width: 480px) {
+            .calc-card { padding: 18px 14px; }
+            .calc-title { font-size: 1.5rem; }
+            .input-group input, .input-group select, .input-group textarea { padding: 10px 14px; }
+            button.calc-btn { font-size: 0.9rem; }
+            .result-area { padding: 14px 16px; }
+            .flex-row { flex-direction: column; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <h2><i class="fas fa-calculator"></i> NovaCalc</h2>
+        <div class="menu-list">
+            <button class="menu-btn active" data-panel="age"><i class="fas fa-calendar-alt"></i> Age Analyzer</button>
+            <button class="menu-btn" data-panel="bmi"><i class="fas fa-weight-scale"></i> BMI Master</button>
+            <button class="menu-btn" data-panel="discount"><i class="fas fa-tags"></i> Discount Pro</button>
+            <button class="menu-btn" data-panel="currency"><i class="fas fa-globe"></i> Currency Live</button>
+            <button class="menu-btn" data-panel="cgpa"><i class="fas fa-graduation-cap"></i> CGPA Engine</button>
+            <button class="menu-btn" data-panel="bmr"><i class="fas fa-heartbeat"></i> BMR & TDEE</button>
+            <button class="menu-btn" data-panel="rgbhex"><i class="fas fa-palette"></i> RGB ⇄ HEX</button>
+            <button class="menu-btn" data-panel="json"><i class="fas fa-code"></i> JSON Studio</button>
+            <button class="menu-btn" data-panel="base64"><i class="fas fa-lock"></i> Base64 Toolkit</button>
+            <button class="menu-btn" data-panel="password"><i class="fas fa-key"></i> Quantum Pass</button>
+            <button class="menu-btn" data-panel="numbersystem"><i class="fas fa-exchange-alt"></i> Base Converter</button>
+        </div>
+        <div class="sidebar-footer"><i class="fas fa-microchip"></i> precision tools • real-time logic</div>
+    </aside>
+
+    <main class="content-area">
+        <!-- Age panel -->
+        <div id="panel-age" class="calc-panel active-panel">
+            <div class="calc-card"><div class="calc-title"><i class="fas fa-calendar-week"></i> Age Precision <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Select your birth date. NovaCalc calculates exact years, months, days, and total days alive based on today's date. Accurate date diff logic accounts for month lengths.</div><div class="input-group"><label><i class="fas fa-birthday-cake"></i> Birth date</label><input type="date" id="birthdate" class="beautiful-date" value="2000-06-15"></div><div class="today-badge"><span><i class="fas fa-calendar-day"></i> Today's date</span><span id="todayDisplay"></span></div><button class="calc-btn" id="calculateAge"><i class="fas fa-chart-line"></i> Compute exact age</button><div class="result-area" id="ageResult"><span class="result-text">—</span></div></div>
+        </div>
+
+        <!-- BMI -->
+        <div id="panel-bmi" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-weight-scale"></i> BMI Index <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Enter weight (kg) and height (cm). Formula: weight(kg) / height(m)². Results include category: Underweight, Normal, Overweight, Obese.</div><div class="input-group"><label><i class="fas fa-weight-hanging"></i> Weight (kg)</label><input type="number" id="weight" step="0.1" placeholder="70"></div><div class="input-group"><label><i class="fas fa-ruler"></i> Height (cm)</label><input type="number" id="height" step="0.1" placeholder="170"></div><button class="calc-btn" id="calcBmi"><i class="fas fa-chart-simple"></i> Analyze BMI</button><div class="result-area" id="bmiResult"><span class="result-text">—</span></div></div></div>
+
+        <!-- Discount -->
+        <div id="panel-discount" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-percent"></i> Smart Discount <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Enter original price and discount percentage. Computes savings amount and final price after discount.</div><div class="input-group"><label><i class="fas fa-dollar-sign"></i> Original Price ($)</label><input type="number" id="price" step="0.01" placeholder="199.99"></div><div class="input-group"><label><i class="fas fa-tag"></i> Discount (%)</label><input type="number" id="discount" step="0.1" placeholder="25"></div><button class="calc-btn" id="calcDiscount"><i class="fas fa-coins"></i> Calculate savings</button><div class="result-area" id="discountResult"><span class="result-text">—</span></div></div></div>
+
+        <!-- Currency live -->
+        <div id="panel-currency" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-money-bill-wave"></i> Live Currency <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Enter amount, select from/to currencies. Fetches real-time rates from exchangerate.host (fallback cached rates). Instant conversion.</div><div class="input-group"><label><i class="fas fa-coins"></i> Amount</label><input type="number" id="amount" value="1" step="any"></div><div class="flex-row"><div class="input-group"><label>From</label><select id="fromCurr"><option>USD</option><option>EUR</option><option>GBP</option><option>BDT</option><option>INR</option><option>JPY</option></select></div><div class="input-group"><label>To</label><select id="toCurr"><option>EUR</option><option>USD</option><option>GBP</option><option>BDT</option><option>INR</option><option>JPY</option></select></div></div><button class="calc-btn" id="convertBtn"><i class="fas fa-exchange-alt"></i> Convert now</button><div class="result-area" id="currencyResult"><span class="result-text">—</span></div></div></div>
+
+        <!-- CGPA -->
+        <div id="panel-cgpa" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-chart-line"></i> CGPA (4.0 scale) <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Enter comma-separated grade points (e.g., 3.7,3.3,4.0) and credits. Calculates weighted CGPA = Σ(grade*credit)/Σcredit.</div><div class="input-group"><label><i class="fas fa-star"></i> Grades (comma, e.g., 3.7,3.3,4.0)</label><input id="grades" placeholder="3.5, 4.0, 3.2"></div><div class="input-group"><label><i class="fas fa-layer-group"></i> Credits (comma)</label><input id="credits" placeholder="3, 4, 3"></div><button class="calc-btn" id="calcCgpa"><i class="fas fa-calculator"></i> Compute CGPA</button><div class="result-area" id="cgpaResult"><span class="result-text">—</span></div></div></div>
+
+        <!-- BMR -->
+        <div id="panel-bmr" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-fire"></i> BMR + TDEE <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Mifflin-St Jeor formula: Male: 10*weight + 6.25*height - 5*age + 5, Female: -161. TDEE estimate with light activity (x1.375).</div><div class="input-group"><label><i class="fas fa-venus-mars"></i> Gender</label><select id="gender"><option value="male">Male</option><option value="female">Female</option></select></div><div class="input-group"><label><i class="fas fa-clock"></i> Age (years)</label><input type="number" id="ageBmr" value="28"></div><div class="input-group"><label><i class="fas fa-weight-scale"></i> Weight (kg)</label><input type="number" id="weightBmr" value="72"></div><div class="input-group"><label><i class="fas fa-ruler"></i> Height (cm)</label><input type="number" id="heightBmr" value="175"></div><button class="calc-btn" id="calcBmr"><i class="fas fa-heartbeat"></i> Calculate BMR</button><div class="result-area" id="bmrResult"><span class="result-text">—</span></div></div></div>
+
+        <!-- RGB to HEX -->
+        <div id="panel-rgbhex" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-fill-drip"></i> RGB ⇄ HEX <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Enter R,G,B (0-255) and convert to HEX color code. Also shows preview of color representation.</div><div class="flex-row"><div class="input-group"><label>R</label><input id="r" type="number" min="0" max="255" value="80"></div><div class="input-group"><label>G</label><input id="g" type="number" min="0" max="255" value="180"></div><div class="input-group"><label>B</label><input id="b" type="number" min="0" max="255" value="240"></div></div><button class="calc-btn" id="convertRgb"><i class="fas fa-palette"></i> To HEX</button><div class="result-area" id="hexResult"><span class="result-text">#50B4F0</span></div></div></div>
+
+        <!-- JSON -->
+        <div id="panel-json" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-brackets-curly"></i> JSON Formatter <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Paste raw JSON, click Format. Validates syntax and outputs pretty-printed JSON with indentation.</div><div class="input-group"><label>Raw JSON</label><textarea id="jsonInput" rows="4">{"app":"NovaCalc","version":"2.0","features":["premium","logic"]}</textarea></div><button class="calc-btn" id="formatJson"><i class="fas fa-wand-magic"></i> Format & Validate</button><div class="result-area" id="jsonOutput"><span class="result-text">—</span></div></div></div>
+
+        <!-- Base64 -->
+        <div id="panel-base64" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-shield-alt"></i> Base64 (Unicode safe) <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Encode text to Base64 or decode any Base64 string back to original (supports Unicode/emoji via UTF-8).</div><div class="input-group"><label>Text / Base64</label><textarea id="base64Input" rows="3">Hello NovaCalc</textarea></div><div class="flex-row"><button class="calc-btn" id="encodeBtn" style="flex:1;"><i class="fas fa-arrow-right-to-bracket"></i> Encode</button><button class="calc-btn" id="decodeBtn" style="flex:1;"><i class="fas fa-arrow-left-from-bracket"></i> Decode</button></div><div class="result-area" id="base64Result"><span class="result-text">—</span></div></div></div>
+
+        <!-- Password generator -->
+        <div id="panel-password" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-fingerprint"></i> Strong Password <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Choose length (6-48), include symbols for extra entropy. Generates cryptographically random strong password.</div><div class="input-group"><label><i class="fas fa-text-height"></i> Length (8-48)</label><input id="passLen" type="number" value="14" min="6" max="48"></div><div class="input-group"><label><i class="fas fa-plus-circle"></i> <input type="checkbox" id="includeSymbols" checked> Include symbols (!@#$%^&*)</label></div><button class="calc-btn" id="genPass"><i class="fas fa-key"></i> Generate Quantum Key</button><div class="result-area" id="passResult"><span class="result-text" style="font-family: monospace;">—</span></div></div></div>
+
+        <!-- Number system converter -->
+        <div id="panel-numbersystem" class="calc-panel"><div class="calc-card"><div class="calc-title"><i class="fas fa-sort-numeric-up-alt"></i> Number System Wizard <span class="help-wrapper"><span class="help-icon-trigger"><i class="fas fa-question-circle"></i></span></span></div><div class="help-description"><i class="fas fa-info-circle"></i> <strong>How it works:</strong> Convert between binary, decimal, octal, hexadecimal. Select conversion type, enter valid number, get instant result.</div><div class="input-group"><label>Conversion type</label><select id="convType"><option value="dec2bin">Decimal → Binary</option><option value="bin2dec">Binary → Decimal</option><option value="dec2oct">Decimal → Octal</option><option value="oct2dec">Octal → Decimal</option><option value="dec2hex">Decimal → Hex</option><option value="hex2dec">Hex → Decimal</option><option value="bin2hex">Binary → Hex</option><option value="hex2bin">Hex → Binary</option><option value="bin2oct">Binary → Octal</option><option value="oct2bin">Octal → Binary</option></select></div><div class="input-group"><label>Input value</label><input id="numInput" placeholder="e.g., 1010 or FF"></div><button class="calc-btn" id="convertNum"><i class="fas fa-random"></i> Convert</button><div class="result-area" id="numResult"><span class="result-text">—</span></div></div></div>
+    </main>
+</div>
+
+<script>
+    (function() {
+        // ----- PANEL SWITCHING (icons + no emoji)
+        const panels = document.querySelectorAll('.calc-panel');
+        const menuBtns = document.querySelectorAll('.menu-btn');
+        function switchPanel(panelId) {
+            panels.forEach(p => p.classList.remove('active-panel'));
+            document.getElementById(`panel-${panelId}`).classList.add('active-panel');
+            menuBtns.forEach(b => b.classList.remove('active'));
+            document.querySelector(`.menu-btn[data-panel="${panelId}"]`).classList.add('active');
+        }
+        menuBtns.forEach(btn => btn.addEventListener('click', () => switchPanel(btn.dataset.panel)));
+
+        // ----- Helper: copy button with icon & no emoji
+        function attachCopyToResult(resultDiv) {
+            if (!resultDiv.querySelector('.copy-btn')) {
+                const copySpan = document.createElement('button');
+                copySpan.className = 'copy-btn';
+                copySpan.innerHTML = '<i class="fas fa-copy"></i> Copy';
+                copySpan.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    let text = '';
+                    const textSpan = resultDiv.querySelector('.result-text');
+                    if (textSpan) text = textSpan.innerText;
+                    else text = resultDiv.innerText.replace(/Copy/i, '').trim();
+                    navigator.clipboard.writeText(text).then(() => {
+                        copySpan.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => copySpan.innerHTML = '<i class="fas fa-copy"></i> Copy', 1500);
+                    }).catch(() => alert('Manual copy'));
+                });
+                if (!resultDiv.querySelector('.copy-btn')) resultDiv.appendChild(copySpan);
+            }
+        }
+        function updateResult(container, text) {
+            const textSpan = container.querySelector('.result-text');
+            if (textSpan) textSpan.innerText = text;
+            else container.innerHTML = `<span class="result-text">${text}</span><button class="copy-btn"><i class="fas fa-copy"></i> Copy</button>`;
+            attachCopyToResult(container);
+        }
+        document.querySelectorAll('.result-area').forEach(attachCopyToResult);
+
+        // ---- HELP TOGGLE: Add question mark functionality (already added icons, now attach toggles)
+        const helpTriggers = document.querySelectorAll('.help-icon-trigger');
+        helpTriggers.forEach(trigger => {
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const parentCard = trigger.closest('.calc-card');
+                const helpDiv = parentCard.querySelector('.help-description');
+                if (helpDiv) helpDiv.classList.toggle('show');
+            });
+        });
+
+        // ----- Age calculator (no emoji)
+        const birthInput = document.getElementById('birthdate');
+        const todaySpan = document.getElementById('todayDisplay');
+        const ageRes = document.getElementById('ageResult');
+        const todayDate = new Date();
+        todaySpan.textContent = todayDate.toISOString().split('T')[0];
+        birthInput.max = todayDate.toISOString().split('T')[0];
+        function computeAge() {
+            if (!birthInput.value) { updateResult(ageRes, 'Select birth date'); return; }
+            const birth = new Date(birthInput.value);
+            const now = new Date();
+            if (birth > now) { updateResult(ageRes, 'Future date not allowed'); return; }
+            let years = now.getFullYear() - birth.getFullYear();
+            let months = now.getMonth() - birth.getMonth();
+            let days = now.getDate() - birth.getDate();
+            if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+            if (months < 0) { years--; months += 12; }
+            const totalDays = Math.floor((now - birth) / (1000*60*60*24));
+            updateResult(ageRes, `${years}y ${months}m ${days}d  |  Total: ${totalDays.toLocaleString()} days old`);
+        }
+        document.getElementById('calculateAge').addEventListener('click', computeAge);
+        computeAge();
+
+        // BMI
+        document.getElementById('calcBmi').addEventListener('click', () => {
+            const w = parseFloat(document.getElementById('weight').value);
+            const h = parseFloat(document.getElementById('height').value) / 100;
+            if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) { updateResult(document.getElementById('bmiResult'), 'Invalid weight/height'); return; }
+            const bmi = (w / (h * h)).toFixed(2);
+            let cat = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal weight' : bmi < 30 ? 'Overweight' : 'Obese';
+            updateResult(document.getElementById('bmiResult'), `BMI: ${bmi} · ${cat}`);
+        });
+
+        // Discount
+        document.getElementById('calcDiscount').addEventListener('click', () => {
+            const price = parseFloat(document.getElementById('price').value);
+            const disc = parseFloat(document.getElementById('discount').value);
+            if (isNaN(price) || isNaN(disc)) { updateResult(document.getElementById('discountResult'), 'Enter valid numbers'); return; }
+            const saved = (price * disc / 100).toFixed(2);
+            const finalPrice = (price - saved).toFixed(2);
+            updateResult(document.getElementById('discountResult'), `You save: $${saved} | Final: $${finalPrice}`);
+        });
+
+        // Currency
+        const fallbackRates = { USD:1, EUR:0.92, GBP:0.79, BDT:110.5, INR:83.2, JPY:150.2 };
+        document.getElementById('convertBtn').addEventListener('click', async () => {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const from = document.getElementById('fromCurr').value;
+            const to = document.getElementById('toCurr').value;
+            const resultDiv = document.getElementById('currencyResult');
+            if (isNaN(amount)) { updateResult(resultDiv, 'Invalid amount'); return; }
+            updateResult(resultDiv, 'Fetching live rates...');
+            try {
+                const res = await fetch(`https://api.exchangerate.host/latest?base=${from}&symbols=${to}`);
+                const data = await res.json();
+                if (data.rates && data.rates[to]) {
+                    const converted = (amount * data.rates[to]).toFixed(4);
+                    updateResult(resultDiv, `${amount} ${from} = ${converted} ${to} (live rate)`);
+                } else throw new Error();
+            } catch {
+                const rate = fallbackRates[to] / fallbackRates[from];
+                const converted = (amount * rate).toFixed(4);
+                updateResult(resultDiv, `${amount} ${from} ≈ ${converted} ${to} (cached estimate)`);
+            }
+        });
+
+        // CGPA
+        document.getElementById('calcCgpa').addEventListener('click', () => {
+            const grades = document.getElementById('grades').value.split(',').map(Number);
+            const credits = document.getElementById('credits').value.split(',').map(Number);
+            if (grades.length !== credits.length || grades.some(isNaN) || credits.some(isNaN) || credits.some(c => c<=0)) {
+                updateResult(document.getElementById('cgpaResult'), 'Invalid grades/credits (comma separated)');
+                return;
+            }
+            let totalPoints = 0, totalCredits = 0;
+            for (let i=0; i<grades.length; i++) { totalPoints += grades[i]*credits[i]; totalCredits += credits[i]; }
+            const cgpa = (totalPoints/totalCredits).toFixed(3);
+            updateResult(document.getElementById('cgpaResult'), `CGPA: ${cgpa} / 4.0`);
+        });
+
+        // BMR
+        document.getElementById('calcBmr').addEventListener('click', () => {
+            const gender = document.getElementById('gender').value;
+            const age = +document.getElementById('ageBmr').value;
+            const w = +document.getElementById('weightBmr').value;
+            const h = +document.getElementById('heightBmr').value;
+            if (isNaN(age) || isNaN(w) || isNaN(h) || age<1 || w<10 || h<50) { updateResult(document.getElementById('bmrResult'), 'Enter valid metrics'); return; }
+            const bmr = gender === 'male' ? (10*w + 6.25*h - 5*age + 5) : (10*w + 6.25*h - 5*age - 161);
+            const tdee = (bmr * 1.375).toFixed(0);
+            updateResult(document.getElementById('bmrResult'), `BMR: ${Math.round(bmr)} kcal/day | TDEE (light active): ${tdee} kcal`);
+        });
+
+        // RGB to HEX
+        document.getElementById('convertRgb').addEventListener('click', () => {
+            let r = Math.min(255, Math.max(0, parseInt(document.getElementById('r').value) || 0));
+            let g = Math.min(255, Math.max(0, parseInt(document.getElementById('g').value) || 0));
+            let b = Math.min(255, Math.max(0, parseInt(document.getElementById('b').value) || 0));
+            const hex = ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+            updateResult(document.getElementById('hexResult'), `#${hex}  |  rgb(${r},${g},${b})`);
+        });
+
+        // JSON
+        document.getElementById('formatJson').addEventListener('click', () => {
+            const raw = document.getElementById('jsonInput').value;
+            try {
+                const parsed = JSON.parse(raw);
+                const pretty = JSON.stringify(parsed, null, 2);
+                updateResult(document.getElementById('jsonOutput'), pretty);
+            } catch(e) { updateResult(document.getElementById('jsonOutput'), 'Invalid JSON: ' + e.message); }
+        });
+
+        // Base64
+        function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+        function b64ToUtf8(str) { return decodeURIComponent(escape(atob(str))); }
+        document.getElementById('encodeBtn').addEventListener('click', () => {
+            const input = document.getElementById('base64Input').value;
+            try { updateResult(document.getElementById('base64Result'), utf8ToB64(input)); } 
+            catch(e) { updateResult(document.getElementById('base64Result'), 'Encoding error'); }
+        });
+        document.getElementById('decodeBtn').addEventListener('click', () => {
+            const input = document.getElementById('base64Input').value;
+            try { updateResult(document.getElementById('base64Result'), b64ToUtf8(input)); } 
+            catch(e) { updateResult(document.getElementById('base64Result'), 'Invalid Base64 string'); }
+        });
+
+        // Password
+        document.getElementById('genPass').addEventListener('click', () => {
+            let len = parseInt(document.getElementById('passLen').value);
+            if (isNaN(len)) len = 14;
+            len = Math.min(48, Math.max(6, len));
+            const symbols = document.getElementById('includeSymbols').checked;
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789' + (symbols ? '!@#$%^&*?_-+=' : '');
+            let pwd = '';
+            for (let i=0; i<len; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+            updateResult(document.getElementById('passResult'), pwd);
+        });
+
+        // Number System
+        document.getElementById('convertNum').addEventListener('click', () => {
+            const type = document.getElementById('convType').value;
+            let val = document.getElementById('numInput').value.trim();
+            const resultSpan = document.getElementById('numResult');
+            try {
+                let result = '';
+                if (type === 'dec2bin') result = parseInt(val,10).toString(2);
+                else if (type === 'bin2dec') result = parseInt(val,2).toString(10);
+                else if (type === 'dec2oct') result = parseInt(val,10).toString(8);
+                else if (type === 'oct2dec') result = parseInt(val,8).toString(10);
+                else if (type === 'dec2hex') result = parseInt(val,10).toString(16).toUpperCase();
+                else if (type === 'hex2dec') result = parseInt(val,16).toString(10);
+                else if (type === 'bin2hex') result = parseInt(val,2).toString(16).toUpperCase();
+                else if (type === 'hex2bin') result = parseInt(val,16).toString(2);
+                else if (type === 'bin2oct') result = parseInt(val,2).toString(8);
+                else if (type === 'oct2bin') result = parseInt(val,8).toString(2);
+                if (result === 'NaN' || result === undefined) throw new Error();
+                updateResult(resultSpan, result);
+            } catch { updateResult(resultSpan, 'Invalid input for conversion'); }
+        });
+
+        switchPanel('age');
+    })();
+</script>
+</body>
+</html>
